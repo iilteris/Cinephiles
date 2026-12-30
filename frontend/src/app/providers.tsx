@@ -27,7 +27,11 @@ function EmailLink({ children }: PropsWithChildren) {
     : null;
   useEffect(() => {
     if (incoming) {
-      setLink({ path: pathname, token: incoming });
+      // Keep the same object for the same link. A new one on every run renders again before
+      // the router has removed the token from the address, and that never ends.
+      setLink((prev) =>
+        prev?.path === pathname && prev.token === incoming ? prev : { path: pathname, token: incoming },
+      );
       navigate(pathname, { replace: true });
     } else if (link && link.path !== pathname) {
       setLink(null);
