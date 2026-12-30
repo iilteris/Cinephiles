@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import type { Request, RequestHandler, Response } from 'express';
 import { logger } from '../../utils/logger.js';
 import { UnauthorizedError } from '../../utils/errors.js';
@@ -20,9 +21,12 @@ export function sendSession(res: Response, status: number, result: service.AuthR
 export const registerHandler: RequestHandler = async (req, res, next) => {
   try {
     await service.assertUsernameAvailable(req.body.username);
-    service
-      .register(req.body)
-      .catch((err: unknown) => logger.error({ err }, 'Sign-up failed'));
+    // waitUntil keeps a Vercel function running until this is done; elsewhere it does nothing
+    waitUntil(
+      service
+        .register(req.body)
+        .catch((err: unknown) => logger.error({ err }, 'Sign-up failed')),
+    );
     res.status(202).json({ message: 'Doğrulama bağlantısı için e-postanı kontrol et' });
   } catch (err) {
     next(err); // Hataları genel hata yakalayıcıya (errorHandler) yönlendir
@@ -78,9 +82,11 @@ export const logoutHandler: RequestHandler = async (req, res, next) => {
 // The work continues after the answer: waiting for it would make the answer slower
 // for registered addresses and reveal them.
 export const forgotPasswordHandler: RequestHandler = (req, res) => {
-  service
-    .requestPasswordReset(req.body.email)
-    .catch((err: unknown) => logger.error({ err }, 'Password reset request failed'));
+  waitUntil(
+    service
+      .requestPasswordReset(req.body.email)
+      .catch((err: unknown) => logger.error({ err }, 'Password reset request failed')),
+  );
   res.status(202).json({ message: 'Bağlantı gönderildi' }); // 202 Accepted
 };
 
