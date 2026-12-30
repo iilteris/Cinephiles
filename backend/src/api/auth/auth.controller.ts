@@ -1,4 +1,3 @@
-import { waitUntil } from '@vercel/functions';
 import type { Request, RequestHandler, Response } from 'express';
 import { logger } from '../../utils/logger.js';
 import { UnauthorizedError } from '../../utils/errors.js';
@@ -7,6 +6,12 @@ import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './refre
 
 // req.ip is undefined only when the client has already disconnected
 const clientIp = (req: Request) => req.ip ?? 'unknown';
+
+// Work such as sending email normally goes on after the answer. A Vercel function may be
+// stopped once it has answered, so there the answer waits for the work.
+const finishOnVercel = async (work: Promise<void>) => {
+  if (process.env.VERCEL) await work;
+};
 
 // The refresh token goes into the HttpOnly cookie and never into the response body
 export function sendSession(res: Response, status: number, result: service.AuthResult) {
@@ -21,8 +26,7 @@ export function sendSession(res: Response, status: number, result: service.AuthR
 export const registerHandler: RequestHandler = async (req, res, next) => {
   try {
     await service.assertUsernameAvailable(req.body.username);
-    // waitUntil keeps a Vercel function running until this is done; elsewhere it does nothing
-    waitUntil(
+    await finishOnVercel(
       service
         .register(req.body)
         .catch((err: unknown) => logger.error({ err }, 'Sign-up failed')),
@@ -81,8 +85,8 @@ export const logoutHandler: RequestHandler = async (req, res, next) => {
 // E-posta kayıtlı olmasa bile aynı yanıt döner (kullanıcı varlığı sızdırılmaz).
 // The work continues after the answer: waiting for it would make the answer slower
 // for registered addresses and reveal them.
-export const forgotPasswordHandler: RequestHandler = (req, res) => {
-  waitUntil(
+export const forgotPasswordHandler: RequestHandler = async (req, res) => {
+  await finishOnVercel(
     service
       .requestPasswordReset(req.body.email)
       .catch((err: unknown) => logger.error({ err }, 'Password reset request failed')),
