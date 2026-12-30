@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://BACKEND_ADRESIN.vercel.app/api/:path*"
+      "destination": "https://cinephiles-neon.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",
