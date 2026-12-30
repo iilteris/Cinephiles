@@ -1,0 +1,168 @@
+/* Tailwind CSS Temel Stil Dosyası */
+/* Uygulamanın genel stil sistemini, bileşen sınıflarını ve yardımcı stilleri tanımlar */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tema renk değişkenleri (RGB üçlüleri — Tailwind alpha modifier'ları için).
+   :root = koyu tema (varsayılan). html.light = açık tema override'ı. */
+:root {
+  --color-surface: 11 14 18;        /* #0B0E12 — siyaha yakın soğuk kömür */
+  --color-surface-raised: 27 30 37; /* #1B1E25 — kartlar/navbar */
+  --color-surface-muted: 35 41 49;  /* #232931 — hover, ikincil yüzeyler */
+  --color-surface-ring: 57 66 78;   /* #39424E — kenarlıklar */
+
+  --color-accent: 16 185 129;       /* #10B981 */
+  --color-accent-cyan: 6 182 212;   /* #06B6D4 */
+  --color-accent-600: 5 150 105;    /* #059669 */
+  --color-accent-700: 4 120 87;     /* #047857 */
+
+  --color-ink: 245 247 250;         /* #F5F7FA */
+  --color-ink-muted: 153 170 187;   /* #99AABB */
+  --color-ink-dim: 102 119 136;     /* #667788 */
+
+  --color-rating-low: 249 115 22;   /* #F97316 */
+  --color-rating-mid: 234 179 8;    /* #EAB308 */
+  --color-rating-high: 16 185 129;  /* #10B981 */
+}
+
+/* Açık tema: yüzeyler aydınlanır, metin koyulaşır; accent/rating aynı kalır */
+html.light {
+  --color-surface: 247 248 250;     /* #F7F8FA — sayfa zemini */
+  --color-surface-raised: 255 255 255; /* #FFFFFF — kartlar */
+  --color-surface-muted: 230 234 240;  /* #E6EAF0 */
+  --color-surface-ring: 203 210 220;   /* #CBD2DC */
+
+  --color-ink: 20 24 28;            /* #14181C — koyu metin */
+  --color-ink-muted: 90 102 117;    /* #5A6675 */
+  --color-ink-dim: 138 149 165;     /* #8A95A5 */
+
+  /* Açık temada vurgu rengi yeşil yerine mavi */
+  --color-accent: 37 99 235;        /* #2563EB — blue-600 */
+  --color-accent-cyan: 14 165 233;  /* #0EA5E9 — sky-500 */
+  --color-accent-600: 29 78 216;    /* #1D4ED8 — blue-700 */
+  --color-accent-700: 30 64 175;    /* #1E40AF — blue-800 */
+}
+
+/* Temel Stiller */
+@layer base {
+  /* HTML kök elementinin minimum yüksekliğini ayarla */
+  html {
+    @apply h-full;
+    font-feature-settings: 'cv11', 'ss03';
+  }
+  /* Gövde için arka plan rengi ve metin rengi — tek düz renk */
+  body {
+    @apply min-h-full bg-surface text-ink font-sans;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  /* Metin seçim rengi */
+  ::selection {
+    @apply bg-accent/30 text-ink;
+  }
+  /* Başlık fontlarını display fontu ve sıkı harf aralığıyla ayarla */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+  /* Glassmorphism odak halkası - tüm odaklanılabilir elementler için */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-accent/60 ring-offset-2 ring-offset-surface;
+  }
+}
+
+/* Bileşen Stilleri */
+@layer components {
+  /* Buton Stilleri */
+  /* Temel buton: satır içi flex, ortalanmış, yuvarlatılmış köşeler */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold
+           transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50
+           focus-visible:ring-2 focus-visible:ring-accent;
+  }
+  /* Birincil buton: accent arka plan, glow gölgesi, tıklama animasyonu */
+  .btn-primary {
+    @apply btn bg-accent text-surface shadow-glow hover:bg-accent-600 active:scale-95;
+  }
+  /* Ghost buton: hafif arka plan, hover efekti */
+  .btn-ghost {
+    @apply btn bg-surface-raised text-ink hover:bg-surface-muted;
+  }
+  /* Kenarlıklı buton: şeffaf arka plan, hover'da accent rengi */
+  .btn-outline {
+    @apply btn border border-surface-ring bg-transparent text-ink hover:border-accent hover:text-accent;
+  }
+
+  /* Kart Yüzeyleri (%30 katman) */
+  /* Temel kart: yuvarlatılmış köşeler, yükseltilmiş arka plan, gölgesiz */
+  .card {
+    @apply rounded-xl bg-surface-raised p-4 ring-1 ring-white/5;
+  }
+  /* Etkileşimli kart: hover'da hafif yukarı kayma ve accent ring/glow */
+  .card-hover {
+    @apply card transition-all duration-300 ease-spring hover:-translate-y-1 hover:ring-accent/50 hover:shadow-glow;
+  }
+
+  /* Glassmorphism Efekti */
+  /* Yarı saydam arka plan, bulanıklık ve doygunluk efekti */
+  .glass {
+    @apply bg-surface-raised/60 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-surface-ring/50;
+  }
+
+  /* Form Girdileri */
+  /* Metin girdisi: tam genişlik, kenarlık, odak efektleri */
+  .input {
+    @apply w-full rounded-lg border border-surface-ring/70 bg-surface-raised px-3.5 py-2.5
+           text-sm text-ink placeholder:text-ink-dim
+           focus:border-accent focus:bg-surface-muted/40 focus:outline-none;
+  }
+  /* Form etiketi: küçük harf, büyük harfle yazılmış, geniş harf aralığı */
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-muted;
+  }
+  /* Form hata mesajı */
+  .form-error {
+    @apply mt-1 text-xs text-rating-low;
+  }
+
+  /* Bölüm Başlıkları */
+  /* Başlık ve "Tümünü Gör" bağlantısını yan yana hizalar */
+  .section-title {
+    @apply mb-4 flex items-center justify-between;
+  }
+  .section-title h2 {
+    @apply font-display text-xl font-bold text-ink;
+  }
+  .section-title a {
+    @apply text-sm font-medium text-ink-muted transition-colors hover:text-accent;
+  }
+
+  /* Film Posteri (grid içinde kullanılır) */
+  /* Kapsayıcı article'a `group` sınıfı eklenmelidir */
+  /* Not: posterler temadan bağımsız olarak HER ZAMAN koyu kalır (sabit renkler) */
+  .poster {
+    @apply relative aspect-[2/3] overflow-hidden rounded-lg
+           bg-[#1B1F2B] ring-1 ring-white/5 transition-all duration-300 ease-spring
+           hover:-translate-y-1.5 hover:ring-accent/50 hover:shadow-glow;
+  }
+  /* Poster görseli: kapsayıcıyı tamamen doldurur, hover'da yakınlaşır */
+  .poster-img {
+    @apply h-full w-full object-cover transition-transform duration-500;
+  }
+  /* Poster üzerindeki gradient kaplama (altyazı okunabilirliği için) — sabit koyu */
+  .poster-overlay {
+    @apply pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent
+           opacity-90 transition-opacity duration-300;
+  }
+}
+
+/* Yardımcı Stiller */
+@layer utilities {
+  /* Metin satır kırılma dengeleme (CSS text-wrap: balance) */
+  .text-balance {
+    text-wrap: balance;
+  }
+}

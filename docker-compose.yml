@@ -1,0 +1,43 @@
+# Compose proje adı sabit: container/volume adları klasör adından bağımsız kalır
+name: movie-tv-review
+
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    container_name: movie-tv-review-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: movie_tv_review
+      POSTGRES_PASSWORD: movie_tv_review
+      POSTGRES_DB: movie_tv_review
+    # Bound to localhost: the development database has a known password
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U movie_tv_review -d movie_tv_review']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    container_name: movie-tv-review-redis
+    restart: unless-stopped
+    ports:
+      # Sistemde başka bir Redis 6379'u kullanıyor olabilir; postgres'te olduğu
+      # gibi host tarafında varsayılan dışı bir port kullanılır.
+      # Bound to localhost: this Redis has no password.
+      - '127.0.0.1:6380:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
